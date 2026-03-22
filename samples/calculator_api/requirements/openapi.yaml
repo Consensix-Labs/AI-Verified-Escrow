@@ -1,0 +1,184 @@
+openapi: "3.0.3"
+info:
+  title: Calculator API
+  version: "1.0.0"
+  description: |
+    A simple arithmetic calculator API. Accepts two numeric operands
+    and returns the result of the requested operation.
+
+    ## Requirements
+    - All endpoints accept JSON with fields `a` (number) and `b` (number).
+    - All endpoints return JSON with field `result` (number).
+    - Division by zero must return HTTP 400 with a JSON error message.
+    - Invalid or missing input must return HTTP 400 with a descriptive error.
+    - The API must listen on port 3000.
+
+servers:
+  - url: http://localhost:3000
+
+paths:
+  /add:
+    post:
+      summary: Add two numbers
+      operationId: add
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/Operands"
+            examples:
+              basic:
+                value: { "a": 3, "b": 5 }
+              negative:
+                value: { "a": -10, "b": 4 }
+              decimals:
+                value: { "a": 1.5, "b": 2.3 }
+      responses:
+        "200":
+          description: Successful addition
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Result"
+              examples:
+                basic:
+                  value: { "result": 8 }
+        "400":
+          description: Invalid input
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+
+  /subtract:
+    post:
+      summary: Subtract b from a
+      operationId: subtract
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/Operands"
+            examples:
+              basic:
+                value: { "a": 10, "b": 3 }
+              negative_result:
+                value: { "a": 2, "b": 7 }
+      responses:
+        "200":
+          description: Successful subtraction
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Result"
+              examples:
+                basic:
+                  value: { "result": 7 }
+        "400":
+          description: Invalid input
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+
+  /multiply:
+    post:
+      summary: Multiply two numbers
+      operationId: multiply
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/Operands"
+            examples:
+              basic:
+                value: { "a": 4, "b": 6 }
+              by_zero:
+                value: { "a": 5, "b": 0 }
+      responses:
+        "200":
+          description: Successful multiplication
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Result"
+              examples:
+                basic:
+                  value: { "result": 24 }
+        "400":
+          description: Invalid input
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+
+  /divide:
+    post:
+      summary: Divide a by b
+      operationId: divide
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/Operands"
+            examples:
+              basic:
+                value: { "a": 20, "b": 4 }
+              division_by_zero:
+                value: { "a": 10, "b": 0 }
+      responses:
+        "200":
+          description: Successful division
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Result"
+              examples:
+                basic:
+                  value: { "result": 5 }
+        "400":
+          description: Division by zero or invalid input
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+              examples:
+                division_by_zero:
+                  value: { "error": "Division by zero" }
+
+components:
+  schemas:
+    Operands:
+      type: object
+      required:
+        - a
+        - b
+      properties:
+        a:
+          type: number
+          description: First operand
+        b:
+          type: number
+          description: Second operand
+
+    Result:
+      type: object
+      required:
+        - result
+      properties:
+        result:
+          type: number
+          description: The computation result
+
+    Error:
+      type: object
+      required:
+        - error
+      properties:
+        error:
+          type: string
+          description: Human-readable error message

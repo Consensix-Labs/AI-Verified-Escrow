@@ -1,0 +1,18 @@
+{
+  "name": "Calculator API",
+  "description": "A simple arithmetic calculator REST API evaluated against an OpenAPI specification",
+  "runner": "api",
+  "requirements": {
+    "type": "openapi",
+    "path": "requirements/openapi.yaml"
+  },
+  "deliverable": {
+    "port": 3000,
+    "health_check": "/add",
+    "health_check_method": "POST",
+    "health_check_body": {"a": 1, "b": 1},
+    "startup_timeout_seconds": 30
+  },
+  "pass_threshold": 70,
+  "deadline_hours": 168
+}

@@ -1,0 +1,33 @@
+# AI-Verified Escrow -- Verifier Service
+#
+# This compose file runs only the verification infrastructure.
+# The Ethereum blockchain is external -- configure via RPC_URL in .env.
+#
+# To use with the Ethereum Local Testing Starter Pack:
+#   1. Start the starter pack:  cd <starter-pack> && ./eth.sh start
+#   2. Set RPC_URL=http://host.docker.internal:41545 in .env
+#   3. Run:  docker compose run --rm verifier <command>
+#
+# To use with a public testnet (e.g. Sepolia):
+#   1. Set RPC_URL=https://sepolia.infura.io/v3/YOUR_KEY in .env
+#   2. Fund your accounts with testnet ETH
+#   3. Run:  docker compose run --rm verifier <command>
+
+services:
+  verifier:
+    build:
+      context: .
+      dockerfile: verifier/Dockerfile
+    container_name: escrow-verifier
+    env_file:
+      - .env
+    volumes:
+      # Mount Docker socket so the verifier can start deliverable containers
+      - /var/run/docker.sock:/var/run/docker.sock
+      # Mount reports directory for output persistence
+      - ./reports:/app/output/reports
+      # Mount samples so code changes are reflected without rebuild
+      - ./samples:/app/samples
+    # Add host.docker.internal support on Linux
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
